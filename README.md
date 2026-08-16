@@ -80,9 +80,15 @@ Monthly ($60)   : ███████████░░░░░░░░░  
   resets: 09-01 11:38 (in 383h 45m)
 ```
 
+实际效果：
+
+![/usage 命令输出](./screenshots/screen-shot.png)
+
 ## 结构
 
 ```
+screenshots/
+  screen-shot.png   # /usage 命令实际效果截图
 src/
   index.js   # 共享逻辑：读 key、调 API、格式化
   tui.js     # TUI 插件：/usage slash command（exports ./tui）
