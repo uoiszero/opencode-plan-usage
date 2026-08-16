@@ -100,12 +100,12 @@ const WINDOW_LIMITS = {
 
 function formatPercent(n) {
   // Clamp 0-100: guarantees bar is always exactly barLen chars and avoids
-  // "░".repeat(negative) throwing on pct > 100 (NaN input clamps to 0 too)
+  // "▫".repeat(negative) throwing on pct > 100 (NaN input clamps to 0 too)
   const raw = Math.round(Number(n))
   const pct = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0
   const barLen = 20
   const filled = Math.round((pct / 100) * barLen)
-  const bar = "█".repeat(filled) + "░".repeat(barLen - filled)
+  const bar = "▪".repeat(filled) + "▫".repeat(barLen - filled)
   const pctText = `${String(pct).padStart(3)}%`
   return `${bar} ${pctText}`
 }
