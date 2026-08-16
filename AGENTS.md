@@ -32,12 +32,12 @@ opencode-status/                 # 目录名；包名 opencode-plan-usage（见 
 | 符号 | 类型 | 位置 | 调用者 |
 |------|------|------|--------|
 | `fetchGoUsage(key?)` | 函数 | src/index.js:62 | server.js、tui.js |
-| `formatUsageText(usage)` | 函数 | src/index.js:137 | server.js、tui.js |
+| `formatUsageText(usage)` | 函数 | src/index.js:133 | server.js、tui.js |
 | `readGoApiKey()` | 函数 | src/index.js:40 | fetchGoUsage（经默认参数调用，codegraph 不建边） |
 | `authPath()` | 函数 | src/index.js:29 | readGoApiKey |
 | `USAGE_ENDPOINT` | 常量 | src/index.js:20 | — |
 | `GO_PROVIDER_ID` | 常量 | src/index.js:23 | — |
-| `formatPercent` / `formatResetTime` | 函数（模块私有） | src/index.js:101 / :113 | formatUsageText |
+| `clampPercent` / `formatBar` / `formatPercent` / `formatResetTime` | 函数（模块私有） | src/index.js:100 / :106 / :112 / :118 | formatUsageText |
 
 ## CONVENTIONS
 - **工作语言为中文**：注释、README、提交信息、文档一律使用中文。
@@ -56,11 +56,12 @@ opencode-status/                 # 目录名；包名 opencode-plan-usage（见 
 - **禁止引入运行时依赖**（server.js:4 刻意手写 tool 定义以避免依赖）。
 - **禁止静默吞错**：非 2xx 一律 throw（index.js:69）；catch 必须上报（toast / 错误文本），不得空 catch。
 - **禁止跳过响应校验**：`fetchGoUsage` 强制 rolling/weekly/monthly 三窗口齐全（index.js:82），端点结构可能变化。
-- **禁止使用未 clamp 的百分比**：`"▫".repeat(负数)` 会抛错；percent 必须 clamp 0-100、NaN 归 0（index.js:102）。
+- **禁止使用未 clamp 的百分比**：`"▫".repeat(负数)` 会抛错；percent 必须 clamp 0-100、NaN 归 0（index.js:100）。
 - **禁止高频轮询**：无缓存、每次实时请求（README:97 建议间隔至少数分钟）。
 
 ## UNIQUE STYLES
-- 进度条固定 20 字符（`▪`/`▫`），标签按最宽对齐，保证三行等宽。
+- 进度条固定 20 字符（`▪`/`▫`），每行「进度条 + 百分比 + 重置倒计时（`h:mm`，小时 3 位右对齐空格补齐）」，固定宽度保证三行等宽。
+- 窗口顺序由 `WINDOW_LABELS` 键序决定（rolling → weekly → monthly），不可重排。
 - 输出统一为纯文本：agent 工具与 toast 共用同一 `formatUsageText`。
 - README 固定结构：功能/原理/安装/使用/结构 + 已知限制。
 
@@ -83,4 +84,4 @@ npm publish
 - 目录名 `opencode-status`、包名 `opencode-plan-usage`、remote `uoiszero/opencode-plan-usage` 三者不一致，勿混淆。
 - 代码图盲区：`readGoApiKey` 经 `fetchGoUsage` 默认参数被调用，codegraph 不建该边。
 - 测试注入点（设计如此）：`fetchGoUsage(key)` 可注入 key；`XDG_DATA_HOME`、`OPENCODE_AUTH_CONTENT` 环境变量可覆盖 key 读取源；全局 `fetch` 可 stub。
-- 配额上限硬编码在 index.js:95（`WINDOW_LIMITS`：$12/$30/$60），API 调整需改代码。
+- 显示顺序与窗口键由 `WINDOW_LABELS` 决定（index.js:89）；API 返回的 percent/resetsAt 结构变化需调整 index.js。
