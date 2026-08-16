@@ -56,11 +56,11 @@ opencode-status/                 # 目录名；包名 opencode-plan-usage（见 
 - **禁止引入运行时依赖**（server.js:4 刻意手写 tool 定义以避免依赖）。
 - **禁止静默吞错**：非 2xx 一律 throw（index.js:69）；catch 必须上报（toast / 错误文本），不得空 catch。
 - **禁止跳过响应校验**：`fetchGoUsage` 强制 rolling/weekly/monthly 三窗口齐全（index.js:82），端点结构可能变化。
-- **禁止使用未 clamp 的百分比**：`"░".repeat(负数)` 会抛错；percent 必须 clamp 0-100、NaN 归 0（index.js:102）。
+- **禁止使用未 clamp 的百分比**：`"▫".repeat(负数)` 会抛错；percent 必须 clamp 0-100、NaN 归 0（index.js:102）。
 - **禁止高频轮询**：无缓存、每次实时请求（README:97 建议间隔至少数分钟）。
 
 ## UNIQUE STYLES
-- 进度条固定 20 字符（`█`/`░`），标签按最宽对齐，保证三行等宽。
+- 进度条固定 20 字符（`▪`/`▫`），标签按最宽对齐，保证三行等宽。
 - 输出统一为纯文本：agent 工具与 toast 共用同一 `formatUsageText`。
 - README 固定结构：功能/原理/安装/使用/结构 + 已知限制。
 
