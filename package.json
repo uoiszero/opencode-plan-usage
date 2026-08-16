@@ -1,9 +1,14 @@
 {
   "name": "opencode-plan-usage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenCode plugin to show your Go plan usage (rolling 5h / weekly / monthly) and reset times from the CLI/TUI",
   "type": "module",
   "license": "MIT",
+  "author": "Alex <uo.is.zero@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uoiszero/opencode-plan-usage.git"
+  },
   "exports": {
     "./server": "./src/server.js",
     "./tui": "./src/tui.js"
