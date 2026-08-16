@@ -1,5 +1,7 @@
 # opencode-plan-usage
 
+[English](./README.en.md) | [中文](./README.md)
+
 OpenCode 插件：在 TUI 里用 `/usage` 命令（或让 agent 调用 `go_usage` 工具）快速查看你的 **OpenCode Go 计划用量和重置时间**，不用再开浏览器。
 
 ## 功能
