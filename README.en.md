@@ -11,13 +11,13 @@ An OpenCode plugin: check your **OpenCode Go plan usage and reset times** right 
 | **TUI command** | Type `/usage` in the opencode input box and press Enter | A toast shows usage progress bars for the three windows plus reset times |
 | **Agent tool** | Just ask an agent "check my Go plan usage" | The agent automatically calls the `go_usage` tool and reports back |
 
-Three quota windows are shown:
+Three quota windows are shown (minimal three-line output):
 
 - **Rolling 5h** ($12 cap): usage over a rolling 5-hour window
 - **Weekly** ($30 cap): usage this week
 - **Monthly** ($60 cap): usage this month
 
-Each entry shows: progress bar + percentage + rate-limit status (`RATE-LIMITED`) + reset time (local time + relative countdown).
+Each line shows, in order: progress bar + percentage + countdown until reset (`h:mm`, hours right-aligned to 3 chars with space padding, two-digit minutes).
 
 ## How it works
 
@@ -74,12 +74,9 @@ Example output (toast):
 
 ```
 OpenCode Go usage
-Rolling 5h ($12): ▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫   0%
-  resets: 08-16 16:03 (in 4h 9m)
-Weekly ($30)    : ▪▪▪▪▪▪▫▫▫▫▫▫▫▫▫▫▫▫▫▫  32%
-  resets: 08-17 08:00 (in 20h 6m)
-Monthly ($60)   : ▪▪▪▪▪▪▪▪▪▪▪▫▫▫▫▫▫▫▫▫  53%
-  resets: 09-01 11:38 (in 383h 45m)
+▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫   0%   4:09
+▪▪▪▪▪▪▫▫▫▫▫▫▫▫▫▫▫▫▫▫  32%  20:06
+▪▪▪▪▪▪▪▪▪▪▪▫▫▫▫▫▫▫▫▫  53% 383:45
 ```
 
 Actual output:
@@ -103,4 +100,4 @@ No runtime dependencies (`@opencode-ai/plugin` is used only for JSDoc type annot
 
 - The API endpoint is an official new feature (launched 2026-08-11); the response structure may change across versions
 - No polling cache; every call makes a real-time request (an interval of at least a few minutes is recommended)
-- When `status: "rate-limited"`, the progress bar shows 100% with an additional `RATE-LIMITED!` marker
+- When `status: "rate-limited"`, the progress bar shows 100% (no extra marker in minimal mode; a full bar signals rate limiting)

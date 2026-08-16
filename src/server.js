@@ -14,7 +14,7 @@ const module = {
       tool: {
         go_usage: {
           description:
-            "Query the user's OpenCode Go plan usage: rolling 5h, weekly and monthly windows with usage percent, rate-limit status and reset times. Returns plain text.",
+            "Query the user's OpenCode Go plan usage: rolling 5h, weekly and monthly windows, each shown as a progress bar, usage percent and time until reset (h:mm). Returns plain text.",
           args: {},
           async execute() {
             try {

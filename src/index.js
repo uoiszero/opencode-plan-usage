@@ -85,70 +85,59 @@ export async function fetchGoUsage(key = readGoApiKey()) {
   return usage
 }
 
+// Window order for display: rolling 5h, weekly, monthly
 const WINDOW_LABELS = {
   rolling: "Rolling 5h",
   weekly: "Weekly",
   monthly: "Monthly",
 }
 
-// hardcoded limits from opencode.ai/docs/go
-const WINDOW_LIMITS = {
-  rolling: "$12",
-  weekly: "$30",
-  monthly: "$60",
-}
+const BAR_LEN = 20
 
-function formatPercent(n) {
-  // Clamp 0-100: guarantees bar is always exactly barLen chars and avoids
-  // "▫".repeat(negative) throwing on pct > 100 (NaN input clamps to 0 too)
+// Clamp a usage percent to 0-100. Guarantees the bar is always exactly
+// BAR_LEN chars and avoids "▫".repeat(negative) throwing on pct > 100
+// (NaN input clamps to 0 too).
+function clampPercent(n) {
   const raw = Math.round(Number(n))
-  const pct = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0
-  const barLen = 20
-  const filled = Math.round((pct / 100) * barLen)
-  const bar = "▪".repeat(filled) + "▫".repeat(barLen - filled)
-  const pctText = `${String(pct).padStart(3)}%`
-  return `${bar} ${pctText}`
+  return Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0
 }
 
+// 20-char progress bar; ▪ cells mark the used portion, ▫ the remainder.
+function formatBar(pct) {
+  const filled = Math.round((clampPercent(pct) / 100) * BAR_LEN)
+  return "▪".repeat(filled) + "▫".repeat(BAR_LEN - filled)
+}
+
+// Percent text right-aligned to 3 chars, e.g. " 50%".
+function formatPercent(pct) {
+  return `${String(clampPercent(pct)).padStart(3)}%`
+}
+
+// Remaining time until reset as "h:mm" — hours right-aligned to 3 chars
+// with space padding (keeps the column aligned), 2-digit minutes,
+// e.g. "  5:32"; "  0:00" when the reset is already due.
 function formatResetTime(iso) {
-  if (!iso) return "n/a"
+  if (!iso) return "  0:00"
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return String(iso)
-  // Local time, e.g. "08-17 08:00" plus relative "in 5h 32m"
-  const now = Date.now()
-  const diff = d.getTime() - now
-  let relative = ""
-  if (diff > 0) {
-    const mins = Math.floor(diff / 60_000)
-    const h = Math.floor(mins / 60)
-    const m = mins % 60
-    relative = h > 0 ? `in ${h}h ${m}m` : `in ${m}m`
-  } else {
-    relative = "now"
-  }
-  const pad = (x) => String(x).padStart(2, "0")
-  const local = `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
-  return `${local} (${relative})`
+  const mins = Math.max(0, Math.floor((d.getTime() - Date.now()) / 60_000))
+  const h = Math.floor(mins / 60)
+  const m = mins % 60
+  return `${String(h).padStart(3, " ")}:${String(m).padStart(2, "0")}`
 }
 
 /**
- * Render a plain-text summary of usage, one line per window.
+ * Render a minimal plain-text summary of usage, one line per window in the
+ * order rolling 5h / weekly / monthly:
+ *   [progress bar] [percent] [h:mm until reset]
  */
 export function formatUsageText(usage) {
-  const entries = Object.entries(WINDOW_LABELS).filter(([key]) => usage[key])
-  if (entries.length === 0) return ""
-  // Pad labels to the widest one so every bar starts at the same column and
-  // the three bars render at an identical length
-  const width = Math.max(
-    ...entries.map(([key, label]) => `${label} (${WINDOW_LIMITS[key]})`.length),
-  )
-  const lines = []
-  for (const [key, label] of entries) {
-    const w = usage[key]
-    const status = w.status === "rate-limited" ? " RATE-LIMITED!" : ""
-    const labelPart = `${label} (${WINDOW_LIMITS[key]})`.padEnd(width)
-    lines.push(`${labelPart}: ${formatPercent(w.percent)}${status}`)
-    lines.push(`  resets: ${formatResetTime(w.resetsAt)}`)
-  }
-  return lines.join("\n")
+  const keys = Object.keys(WINDOW_LABELS).filter((key) => usage[key])
+  if (keys.length === 0) return ""
+  return keys
+    .map((key) => {
+      const w = usage[key]
+      return `${formatBar(w.percent)} ${formatPercent(w.percent)} ${formatResetTime(w.resetsAt)}`
+    })
+    .join("\n")
 }
