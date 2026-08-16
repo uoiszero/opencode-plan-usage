@@ -1,5 +1,7 @@
 # opencode-plan-usage
 
+[English](./README.en.md) | [中文](./README.md)
+
 OpenCode 插件：在 TUI 里用 `/usage` 命令（或让 agent 调用 `go_usage` 工具）快速查看你的 **OpenCode Go 计划用量和重置时间**，不用再开浏览器。
 
 ## 功能
@@ -72,11 +74,11 @@ go_usage 工具查一下我的 Go 计划用量
 
 ```
 OpenCode Go usage
-Rolling 5h ($12): ░░░░░░░░░░░░░░░░░░░░   0%
+Rolling 5h ($12): ▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫▫   0%
   resets: 08-16 16:03 (in 4h 9m)
-Weekly ($30)    : ██████░░░░░░░░░░░░░░  32%
+Weekly ($30)    : ▪▪▪▪▪▪▫▫▫▫▫▫▫▫▫▫▫▫▫▫  32%
   resets: 08-17 08:00 (in 20h 6m)
-Monthly ($60)   : ███████████░░░░░░░░░  53%
+Monthly ($60)   : ▪▪▪▪▪▪▪▪▪▪▪▫▫▫▫▫▫▫▫▫  53%
   resets: 09-01 11:38 (in 383h 45m)
 ```
 
